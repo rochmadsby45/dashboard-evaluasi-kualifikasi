@@ -56,58 +56,95 @@ class HasilEvaluasiPenyedia(BaseModel):
 # Header Utama
 st.title("📋 Dashboard Evaluasi Kualifikasi Penyedia (AI-Powered)")
 st.markdown(
-    "Sesuaikan syarat **Administrasi, Teknis, dan Keuangan** sesuai dokumen"
-    " RKS/Tender pada 3 kolom di bawah, lalu unggah dokumen kualifikasi"
-    " penyedia (PDF)."
+    "Salin dan tempel (**Ctrl+C** lalu **Ctrl+V**) daftar syarat dari **Excel"
+    " atau Word** langsung ke dalam 3 tabel kriteria di bawah ini, lalu unggah"
+    " PDF penyedia."
 )
 
-# --- BAGIAN BARU: 3 KOLOM INPUT KRITERIA RKS FLEKSIBEL ---
-st.subheader("1. Pengaturan Kriteria Persyaratan (Sesuai Dokumen Tender / RKS)")
+# --- 3 KOLOM TABEL INTERAKTIF (BISA COPY-PASTE LANGSUNG DARI EXCEL/WORD) ---
+st.subheader("1. Pengaturan Kriteria Persyaratan (Copy-Paste dari Excel / Word)")
+st.caption(
+    "💡 Cara cepat: Blok kolom persyaratan di Excel/Word (Ctrl+C) → klik sel"
+    " baris pertama pada kolom 'Uraian Persyaratan' di bawah → tekan Ctrl+V."
+)
+
 col_adm, col_tek, col_keu = st.columns(3)
 
 with col_adm:
   st.markdown("#### 🏛️ Administrasi")
-  kriteria_adm = st.text_area(
-      label="Syarat Administrasi (1 baris = 1 poin)",
-      value=(
-          "1. Akta Pendirian & Perubahan terakhir beserta daftar Susunan"
-          " Pemilik Modal dan Susunan Pengurus.\n2. Surat Izin Usaha (NIB"
-          " dengan KBLI relevan) atau SK Rektor/Dekan sesuai kompetensi"
-          " penyusun Dokumen UKL-UPL.\n3. Tempat kedudukan / alamat domisili"
-          " yang jelas.\n4. Kewajiban Pajak Terakhir (SPT Tahunan)."
-      ),
-      height=240,
-      key="input_adm",
+  df_adm_default = pd.DataFrame({
+      "Uraian Persyaratan": [
+          (
+              "Akta Pendirian & Perubahan terakhir beserta daftar Susunan"
+              " Pemilik Modal dan Susunan Pengurus."
+          ),
+          (
+              "Surat Izin Usaha (NIB dengan KBLI relevan) atau SK Rektor/Dekan"
+              " sesuai kompetensi penyusun Dokumen UKL-UPL."
+          ),
+          "Tempat kedudukan / alamat domisili yang jelas.",
+          "Kewajiban Pajak Terakhir (SPT Tahunan).",
+      ]
+  })
+  edited_adm = st.data_editor(
+      df_adm_default,
+      num_rows="dynamic",
+      use_container_width=True,
+      height=260,
+      key="tabel_adm",
   )
 
 with col_tek:
   st.markdown("#### ⚙️ Teknis")
-  kriteria_tek = st.text_area(
-      label="Syarat Teknis (1 baris = 1 poin)",
-      value=(
-          "1. Pengalaman Pekerjaan Sejenis (berdiri lebih dari 4 tahun dan"
-          " memiliki kontrak relevan sesuai bidang).\n2. Ketersediaan Ketua"
-          " Tim (Ahli Teknik Lingkungan): Sertifikat penyusun AMDAL, minimal"
-          " S1, pengalaman sesuai RKS.\n3. Ketersediaan Anggota Tim / Tenaga"
-          " Ahli sesuai kualifikasi bidangnya.\n4. Ketersediaan Tenaga"
-          " Pendukung (Administrasi, Operator Komputer, Petugas Sampling)."
-      ),
-      height=240,
-      key="input_tek",
+  df_tek_default = pd.DataFrame({
+      "Uraian Persyaratan": [
+          (
+              "Pengalaman Pekerjaan Sejenis (berdiri lebih dari 4 tahun dan"
+              " memiliki kontrak relevan sesuai bidang)."
+          ),
+          (
+              "Ketersediaan Ketua Tim (Ahli Teknik Lingkungan): Sertifikat"
+              " penyusun AMDAL, minimal S1, pengalaman sesuai RKS."
+          ),
+          "Ketersediaan Anggota Tim / Tenaga Ahli sesuai kualifikasi bidangnya.",
+          (
+              "Ketersediaan Tenaga Pendukung (Administrasi, Operator Komputer,"
+              " Petugas Sampling)."
+          ),
+      ]
+  })
+  edited_tek = st.data_editor(
+      df_tek_default,
+      num_rows="dynamic",
+      use_container_width=True,
+      height=260,
+      key="tabel_tek",
   )
 
 with col_keu:
   st.markdown("#### 💰 Keuangan")
-  kriteria_keu = st.text_area(
-      label="Syarat Keuangan (1 baris = 1 poin)",
-      value=(
-          "1. Surat keterangan keuangan / referensi bank aktif atas nama"
-          " perusahaan.\n2. Laporan keuangan terakhir yang telah diaudit KAP"
-          " atau hasil pemeringkatan kredit.\n3. Perhitungan Kemampuan Dasar"
-          " (KD) / Sisa Kemampuan Paket (SKP) jika dipersyaratkan."
-      ),
-      height=240,
-      key="input_keu",
+  df_keu_default = pd.DataFrame({
+      "Uraian Persyaratan": [
+          (
+              "Surat keterangan keuangan / referensi bank aktif atas nama"
+              " perusahaan."
+          ),
+          (
+              "Laporan keuangan terakhir yang telah diaudit KAP atau hasil"
+              " pemeringkatan kredit."
+          ),
+          (
+              "Perhitungan Kemampuan Dasar (KD) / Sisa Kemampuan Paket (SKP)"
+              " jika dipersyaratkan."
+          ),
+      ]
+  })
+  edited_keu = st.data_editor(
+      df_keu_default,
+      num_rows="dynamic",
+      use_container_width=True,
+      height=260,
+      key="tabel_keu",
   )
 
 st.divider()
@@ -121,8 +158,17 @@ uploaded_files = st.file_uploader(
     accept_multiple_files=True,
 )
 
-# Ambil API Key dari Streamlit Secrets
 api_key = st.secrets.get("GEMINI_API_KEY", os.environ.get("GEMINI_API_KEY", ""))
+
+
+def format_kriteria_dari_tabel(df_input):
+  baris_valid = [
+      str(x).strip()
+      for x in df_input["Uraian Persyaratan"].dropna()
+      if str(x).strip() != ""
+  ]
+  return "\n".join([f"{i+1}. {teks}" for i, teks in enumerate(baris_valid)])
+
 
 if st.button("🚀 Jalankan Evaluasi AI", type="primary"):
   if not api_key:
@@ -132,16 +178,19 @@ if st.button("🚀 Jalankan Evaluasi AI", type="primary"):
   else:
     client = genai.Client(api_key=api_key)
 
-    # Gabungkan isi dari 3 kolom input ke dalam prompt
+    teks_adm = format_kriteria_dari_tabel(edited_adm)
+    teks_tek = format_kriteria_dari_tabel(edited_tek)
+    teks_keu = format_kriteria_dari_tabel(edited_keu)
+
     daftar_kriteria_gabungan = f"""
 [ADMINISTRASI]
-{kriteria_adm}
+{teks_adm}
 
 [TEKNIS]
-{kriteria_tek}
+{teks_tek}
 
 [KEUANGAN]
-{kriteria_keu}
+{teks_keu}
 """
 
     for uploaded_file in uploaded_files:
@@ -182,7 +231,6 @@ Instruksi:
 
           st.success(f"Selesai mengevaluasi: **{hasil['nama_penyedia']}**")
 
-          # Ringkasan Status 3 Kategori
           c1, c2, c3 = st.columns(3)
           c1.metric("Status Administrasi", hasil["kesimpulan_administrasi"])
           c2.metric("Status Teknis", hasil["kesimpulan_teknis"])
@@ -211,7 +259,6 @@ Instruksi:
               key=f"editor_{uploaded_file.name}",
           )
 
-          # Tombol Unduh Excel (.xlsx)
           buffer = io.BytesIO()
           with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
             edited_df.to_excel(
